@@ -19,11 +19,7 @@ import MarkifyMarkdown
 
     func configure(_ native: NativeEditor, model: MarkdownModel) {
         guard let editor else { return }
-        if version != editor.textVersion || mdx != model.mdx || index == nil {
-            index = MarkdownModel.ParagraphStyles(model)
-            version = editor.textVersion
-            mdx = model.mdx
-        }
+        refreshIndex(model)
         // Keep presentation settings, not the document's SwiftUI bindings or callbacks: a
         // textView binding can itself hold this editor and would close an ownership cycle.
         self.native = NativeEditor(text: .constant(""), fileURL: nil, columnWidth: native.columnWidth,
@@ -34,9 +30,18 @@ import MarkifyMarkdown
         scratch.appearance = editor.effectiveAppearance
     }
 
+    private func refreshIndex(_ model: MarkdownModel) {
+        guard let editor, version != editor.textVersion || mdx != model.mdx || index == nil else { return }
+        index = MarkdownModel.ParagraphStyles(model)
+        version = editor.textVersion
+        mdx = model.mdx
+    }
+
     var eagerSpans: [MarkdownModel.Span]? { index?.eagerSpans }
 
     func attributedParagraph(_ range: NSRange) -> NSAttributedString? {
+        // TextKit can ask for a paragraph between an edit and the style pass; answering nil then would cache it unstyled.
+        if let editor, native != nil, version != editor.textVersion { refreshIndex(editor.model) }
         guard let editor, version == editor.textVersion, let model = index?.paragraph(range), var native else { return nil }
         return autoreleasepool {
             scratch.string = model.source

@@ -236,3 +236,30 @@ import Testing
         }
     }
 }
+
+@MainActor struct FormatRestyleTests {
+    @Test func wrappedSelectionHidesMarkersInRenderedLens() throws {
+        let source = "Hello world\n"
+        let editor = MarkdownTextView(usingTextLayoutManager: true)
+        editor.installParagraphPresentation()
+        editor.string = source
+        let native = NativeEditor(text: .constant(source), fileURL: nil, columnWidth: 640, markdownLens: false,
+                                  findQuery: "", matchCase: false, selectedRange: .constant(NSRange(location: 0, length: 0)),
+                                  textView: .constant(nil), onType: {}, onSlash: { _ in }, onSlashKey: { _, _ in false }, onSelectionRect: { _ in })
+        native.style(editor)
+        editor.setSelectedRange(NSRange(location: 0, length: 5))
+        editor.insertText("**Hello**", replacementRange: NSRange(location: 0, length: 5))
+        // Layout between the edit and the style pass (selection geometry does this) caches the unstyled paragraph.
+        editor.textLayoutManager?.ensureLayout(for: editor.textLayoutManager!.documentRange)
+        native.style(editor, incremental: true)
+        let content = try #require(editor.textLayoutManager?.textContentManager as? NSTextContentStorage)
+        var output: NSAttributedString?
+        content.enumerateTextElements(from: content.documentRange.location, options: []) { element in
+            if output == nil, let paragraph = element as? NSTextParagraph { output = paragraph.attributedString }
+            return true
+        }
+        let text = try #require(output)
+        let color = text.attribute(.foregroundColor, at: 0, effectiveRange: nil) as? NSColor
+        #expect(color?.alphaComponent == 0)
+    }
+}
