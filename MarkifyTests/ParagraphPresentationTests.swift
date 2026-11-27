@@ -238,8 +238,8 @@ import Testing
 }
 
 @MainActor struct FormatRestyleTests {
-    @Test func wrappedSelectionHidesMarkersInRenderedLens() throws {
-        let source = "Hello world\n"
+    @Test(arguments: [false, true]) func formattingHidesMarkersInRenderedLens(useSlashMenu: Bool) throws {
+        let source = useSlashMenu ? "" : "Hello world\n"
         let editor = MarkdownTextView(usingTextLayoutManager: true)
         editor.installParagraphPresentation()
         editor.string = source
@@ -247,8 +247,19 @@ import Testing
                                   findQuery: "", matchCase: false, selectedRange: .constant(NSRange(location: 0, length: 0)),
                                   textView: .constant(nil), onType: {}, onSlash: { _ in }, onSlashKey: { _, _ in false }, onSelectionRect: { _ in })
         native.style(editor)
-        editor.setSelectedRange(NSRange(location: 0, length: 5))
-        editor.insertText("**Hello**", replacementRange: NSRange(location: 0, length: 5))
+        if useSlashMenu {
+            editor.insertText("/heading", replacementRange: NSRange(location: 0, length: 0))
+            native.style(editor, incremental: true)
+            let context = try #require(SlashContext.detect(in: editor.string, selection: editor.selectedRange()))
+            let heading = try #require(SlashEntry.all.first { $0.title == "Heading 1" })
+            heading.apply(to: editor, context: context)
+            editor.insertText("Hello", replacementRange: editor.selectedRange())
+            #expect(editor.string == "# Hello")
+        } else {
+            editor.setSelectedRange(NSRange(location: 0, length: 5))
+            editor.insertText("**Hello**", replacementRange: NSRange(location: 0, length: 5))
+            #expect(editor.string == "**Hello** world\n")
+        }
         // Layout between the edit and the style pass (selection geometry does this) caches the unstyled paragraph.
         editor.textLayoutManager?.ensureLayout(for: editor.textLayoutManager!.documentRange)
         native.style(editor, incremental: true)
