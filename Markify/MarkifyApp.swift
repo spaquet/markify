@@ -118,11 +118,15 @@ final class MarkifyAppDelegate: NSObject, NSApplicationDelegate {
             let startup = UserDefaults.standard.string(forKey: "startup") ?? "Reopen last documents"
             let urls = startup == "Reopen last documents" ? Self.lastOpenDocuments() : []
             guard !urls.isEmpty else { return Self.openInitialDocument(startup: startup) }
+            // A file the user launched Markify with is already open; the reopened ones must not cover it.
+            let requested = NSDocumentController.shared.documents
             var remaining = urls.count
             for url in urls {
                 NSDocumentController.shared.openDocument(withContentsOf: url, display: true) { _, _, _ in
                     remaining -= 1
-                    if remaining == 0 { Self.openInitialDocument(startup: startup) }
+                    guard remaining == 0 else { return }
+                    for document in requested { document.windowControllers.first?.window?.makeKeyAndOrderFront(nil) }
+                    Self.openInitialDocument(startup: startup)
                 }
             }
         }
