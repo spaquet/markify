@@ -100,7 +100,7 @@
 })();
 
 // Cookie consent for Google Analytics (Consent Mode; the tag in each page's <head> waits for it). Nothing loads
-// until the visitor accepts. A choice is kept for 12 months, a refusal for 6; Global Privacy Control counts as a
+// until the visitor accepts. A choice is kept for 6 months; Global Privacy Control counts as a
 // refusal until the visitor accepts. Any [data-consent-open] button reopens the banner.
 (() => {
   const KEY = 'markify.consent';
@@ -114,7 +114,7 @@
     try {
       const c = JSON.parse(localStorage.getItem(KEY));
       if (!c || (c.choice !== 'granted' && c.choice !== 'denied')) return null;
-      return Date.now() - c.at < (c.choice === 'granted' ? 12 : 6) * MONTH ? c : null;
+      return Date.now() - c.at < 6 * MONTH ? c : null;
     } catch { return null; }
   };
   let current = read();
@@ -174,8 +174,6 @@
 .cc-x{position:absolute;top:12px;right:12px;width:28px;height:28px;border-radius:50%;border:0;background:transparent;color:var(--ink3);cursor:pointer;display:grid;place-items:center}
 .cc-x:hover{background:var(--field);color:var(--ink)}
 .cc-x svg{width:14px;height:14px}
-[data-consent-open]{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;transition:color .2s}
-[data-consent-open]:hover{color:var(--ink)}
 @media (max-width:520px){.cc{left:12px;right:12px;bottom:12px;width:auto;padding:18px 16px 16px;gap:14px}.cc-mark{width:40px;height:40px;border-radius:13px}}
 @media print{.cc{display:none}}
 @media (prefers-reduced-motion:reduce){.cc{transition:opacity .2s}}`;
@@ -233,6 +231,11 @@
     setTimeout(() => { box.hidden = true; }, reduce ? 200 : 600);
   }
 
+  // The footer link is styled on every page; the banner's own styles load only when it is first built, so a visitor
+  // who already chose would otherwise see the browser's default grey button.
+  const link = document.createElement('style');
+  link.textContent = '[data-consent-open]{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;transition:color .2s}[data-consent-open]:hover{color:var(--ink)}';
+  document.head.appendChild(link);
   document.querySelectorAll('[data-consent-open]').forEach(b => b.addEventListener('click', (e) => { e.preventDefault(); show(true); }));
   if (current) apply(current.choice);
   else if (!gpc) setTimeout(() => show(false), reduce ? 0 : 900);

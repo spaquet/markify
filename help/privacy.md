@@ -48,7 +48,7 @@ It also stores two entries in your browser's local storage, which are not cookie
 | Name | Purpose | Kept for |
 | --- | --- | --- |
 | `markify.theme` | Your appearance choice | Until you choose System or clear your browser's data |
-| `markify.consent` | Your cookie choice and its date | 12 months after accepting, 6 months after declining |
+| `markify.consent` | Your cookie choice and its date | 6 months, after accepting or declining |
 
 **Changing your choice.** Choose **Cookie settings** at the bottom of any page. If you decline after accepting, Google Analytics stops and its cookies are deleted. You can also delete cookies in your browser's settings.
 
