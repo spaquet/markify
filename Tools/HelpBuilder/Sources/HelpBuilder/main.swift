@@ -437,7 +437,7 @@ func webPage(_ page: Page, index: Int) -> String {
       <div class="wrap">
         <div class="who">
           <span>© 2026 Markify · by <a href="https://github.com/spaquet">Stéphane Paquet</a></span>
-          <a href="https://proofoftraction.com/p/markify" data-pot-badge data-pot-size="m" data-pot-theme="dark">Launched on Proof of Traction</a>
+          <a href="https://proofoftraction.com/p/markify" data-pot-badge data-pot-size="m" data-pot-theme="auto">Launched on Proof of Traction</a>
         </div>
         <nav aria-label="Footer">
           <a href="\(helpHome)">Help</a>
