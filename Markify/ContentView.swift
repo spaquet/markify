@@ -29,7 +29,7 @@ struct ContentView: View {
     @AppStorage("useSectionContext") private var useSectionContext = true
     @AppStorage("recordAIGenerated") private var recordAIGenerated = true
     @AppStorage("recordHumanGenerated") private var recordHumanGenerated = true
-    @AppStorage("proseFont") private var proseFont = "New York"
+    @AppStorage(SharedSettings.proseFontKey, store: SharedSettings.store) private var proseFont = SharedSettings.newYork
     @AppStorage("markdownFont") private var markdownFont = "SF Mono"
     @AppStorage("proseSize") private var proseSize = 18.0
     @AppStorage("accentColor") private var accentColor = "Multicolor"

@@ -1,4 +1,5 @@
 import SwiftUI
+import MarkifyMarkdown
 import AppKit
 import FoundationModels
 import UniformTypeIdentifiers
@@ -17,7 +18,7 @@ struct SettingsView: View {
     @AppStorage("recordHumanGenerated") private var recordHumanGenerated = true
     @AppStorage("defaultLens") private var defaultLens = "Rendered"
     @AppStorage("rememberLens") private var rememberLens = true
-    @AppStorage("proseFont") private var proseFont = "New York"
+    @AppStorage(SharedSettings.proseFontKey, store: SharedSettings.store) private var proseFont = SharedSettings.newYork
     @AppStorage("markdownFont") private var markdownFont = "SF Mono"
     @AppStorage("lineWidth") private var lineWidth = 640.0
     @AppStorage("limitLineWidth") private var limitLineWidth = false
@@ -191,9 +192,15 @@ struct SettingsView: View {
             }
             Section("Typography") {
                 Picker("Prose font", selection: $proseFont) {
-                    Text("New York").tag("New York")
-                    Text("SF Pro").tag("SF Pro")
+                    Text("New York").tag(SharedSettings.newYork)
+                    Text("SF Pro").tag(SharedSettings.sfPro)
+                    Divider()
+                    ForEach(EditorTheme.installedFamilies, id: \.self) { family in
+                        Text(family).font(.custom(family, size: 13)).tag(family)
+                    }
                 }
+                // A font removed since it was chosen would show as a blank, unselectable row: go back to New York.
+                .onAppear { if !EditorTheme.isAvailable(proseFont: proseFont) { proseFont = SharedSettings.newYork } }
                 Picker("Markdown font", selection: $markdownFont) {
                     Text("SF Mono").tag("SF Mono")
                     Text("Menlo").tag("Menlo")

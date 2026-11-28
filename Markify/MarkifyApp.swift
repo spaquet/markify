@@ -309,6 +309,8 @@ final class MarkifyAppDelegate: NSObject, NSApplicationDelegate {
 @main
 struct MarkifyApp: App {
     init() {
+        // The Quick Look extension reads the prose font from the App Group, so carry over an earlier choice.
+        SharedSettings.migrateProseFont()
         // Crash reports and a sample of performance traces go to Sentry while the user is enrolled in the program
         // (Settings › Privacy). See Telemetry.
         Telemetry.startIfEnabled()

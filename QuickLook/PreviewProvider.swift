@@ -100,14 +100,15 @@ import WebKit
             if diagrams[key] == nil, let svg = await MermaidRenderer.shared.svg(for: code) { diagrams[key] = svg }
         }
         let renderedDiagrams = diagrams
+        let font = SharedSettings.store.string(forKey: SharedSettings.proseFontKey) ?? SharedSettings.newYork
         let render = Task.detached(priority: .userInitiated) {
             try Task.checkCancellation()
-            return Self.render(source, file: file, images: images, diagrams: renderedDiagrams)
+            return Self.render(source, file: file, images: images, diagrams: renderedDiagrams, proseFont: font)
         }
         return try await withTaskCancellationHandler { try await render.value } onCancel: { render.cancel() }
     }
 
-    nonisolated private static func render(_ source: String, file: URL, images: [String: String], diagrams: [String: String]) -> (String, String) {
+    nonisolated private static func render(_ source: String, file: URL, images: [String: String], diagrams: [String: String], proseFont: String) -> (String, String) {
         let mdx = file.pathExtension.lowercased() == "mdx"
         let options = MarkdownHTML.Options(
             math: { MathSVG.render($0, display: $1) },
@@ -121,7 +122,7 @@ import WebKit
         let html = """
         <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
         <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:">
-        <title>\(MarkdownHTML.escape(title))</title><style>\(Self.style)</style></head>
+        <title>\(MarkdownHTML.escape(title))</title><style>\(Self.style)body{font-family:\(SharedSettings.proseFontCSS(proseFont))}</style></head>
         <body><main>\(body.body)</main></body></html>
         """
         return (html, title)

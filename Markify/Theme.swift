@@ -1,5 +1,6 @@
 import AppKit
 import SwiftUI
+import MarkifyMarkdown
 
 /// Fonts, zoom and colors the editor draws with, built from Settings.
 struct EditorTheme: Equatable {
@@ -12,11 +13,33 @@ struct EditorTheme: Equatable {
     static let proseSizes: ClosedRange<CGFloat> = 14...26
     var scale: CGFloat { proseSize / 18 }
 
+    /// `NSFontManager` weights run 0-15; 5 is Regular and 9 is Bold.
+    private static let regularWeight = 5
+    private static let boldWeight = 9
+
+    /// Every installed family a person can pick besides the two built-in choices, sorted as Font Book lists them.
+    static var installedFamilies: [String] {
+        NSFontManager.shared.availableFontFamilies.filter { !$0.hasPrefix(".") && $0 != SharedSettings.newYork && $0 != SharedSettings.sfPro }
+    }
+
+    /// Whether a saved prose font can still be used: a built-in choice or an installed family.
+    static func isAvailable(proseFont name: String) -> Bool {
+        name == SharedSettings.newYork || name == SharedSettings.sfPro || NSFontManager.shared.availableFontFamilies.contains(name)
+    }
+
     func prose(_ size: CGFloat, bold: Bool = false, italic: Bool = false) -> NSFont {
         let size = size * scale
         var font = NSFont.systemFont(ofSize: size, weight: bold ? .bold : .regular)
-        // New York is a system design, not a font that can be looked up by name.
-        if proseFont == "New York", let serif = font.fontDescriptor.withDesign(.serif), let design = NSFont(descriptor: serif, size: size) { font = design }
+        if proseFont != SharedSettings.sfPro {
+            // New York is a system design, not a font that can be looked up by name. It is also where a family that is no
+            // longer installed falls back to.
+            if proseFont != SharedSettings.newYork, Self.isAvailable(proseFont: proseFont),
+               let family = NSFontManager.shared.font(withFamily: proseFont, traits: [], weight: bold ? Self.boldWeight : Self.regularWeight, size: size) {
+                font = family
+            } else if let serif = font.fontDescriptor.withDesign(.serif), let design = NSFont(descriptor: serif, size: size) {
+                font = design
+            }
+        }
         return italic ? adding(.italic, to: font) : font
     }
 
