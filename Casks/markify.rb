@@ -1,9 +1,9 @@
 cask "markify" do
   arch arm: "as", intel: "intel"
 
-  version "2.5.11"
-  sha256 arm:   "9ec429a05991979d153722e9cf77399f8ad0ef787d46a9439fdd1bbbdd106605",
-         intel: "cdf4167d5aa95ad88cc69e8862fad11fdd038467d778a99f954048cbba2c304c"
+  version "2.5.12"
+  sha256 arm:   "d3d196bd9dd9fa48d51366336090fa372729ae47ef1cbb14c382e98acfb95921",
+         intel: "5acd65f583d5d047b5455c0cf9a80282b1d0780ddc98b0a39e75c8d1ff32e378"
 
   url "https://github.com/spaquet/markify/releases/download/v#{version}/markify-#{arch}.dmg"
   name "Markify"
