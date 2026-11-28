@@ -416,12 +416,15 @@ struct ContentView: View {
                         .zIndex(6)
                 }
                 if showAI { aiPanel.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing).padding(.top, 56 + tabBarInset).padding(.trailing, 12).zIndex(4) }
-                // The link popover hangs from the selection, so it also opens from ⌘K with no format bar showing.
+                // The link popover hangs from the selection, below it when there is room and above it otherwise, so it
+                // also opens from ⌘K with no format bar showing. The popover goes on the 1-point anchor, then the anchor is placed.
+                let roomBelow = geometry.size.height - selectionRect.maxY > 170
                 Color.clear.frame(width: 1, height: 1)
-                    .position(x: selectionRect.midX, y: selectionRect.maxY)
-                    .popover(isPresented: Binding(get: { linkSession != nil }, set: { if !$0 { linkSession = nil } }), arrowEdge: .top) {
+                    .popover(isPresented: Binding(get: { linkSession != nil }, set: { if !$0 { linkSession = nil } }),
+                             arrowEdge: roomBelow ? .top : .bottom) {
                         if let session = linkSession { linkPopover(session) }
                     }
+                    .position(x: selectionRect.midX, y: roomBelow ? selectionRect.maxY + 2 : selectionRect.minY - 2)
                     .allowsHitTesting(false)
                 if formatBarVisible && slashQuery == nil {
                     let barX = min(max(selectionRect.midX, 210), geometry.size.width - 210)
@@ -1629,6 +1632,10 @@ struct ContentView: View {
         guard let editor = textView as? MarkdownTextView else { return }
         guard !markdownLens else { wrap("[", suffix: "](url)"); return }
         chromeVisible = true
+        // The popover replaces the format bar rather than stacking on it.
+        formatBarTask?.cancel()
+        formatBarVisible = false
+        showBlockMenu = false
         let selection = editor.selectedRange()
         linkSession = LinkSession(selection: selection, link: editor.linkSpan(touching: selection))
     }
