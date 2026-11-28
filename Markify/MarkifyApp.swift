@@ -22,6 +22,18 @@ final class MarkifyAppDelegate: NSObject, NSApplicationDelegate {
     private var ready = false
     private var pendingURLs: [URL] = []
     private var openedReports: Set<UUID> = []
+    /// Files Markify was asked to open (Finder, `open file.md`), as opposed to the ones it reopens. They stay in front
+    /// even when the previous session had them open too, so they are among the reopened documents.
+    private static var requested: Set<URL> = []
+
+    func application(_ application: NSApplication, open urls: [URL]) {
+        guard runningInstance == nil else { return }
+        for url in urls {
+            guard url.isFileURL else { continue }
+            Self.requested.insert(url.standardizedFileURL)
+            NSDocumentController.shared.openDocument(withContentsOf: url, display: true) { _, _, _ in Self.front() }
+        }
+    }
 
     func application(_ application: NSApplication, continue userActivity: NSUserActivity,
                      restorationHandler: @escaping ([any NSUserActivityRestoring]) -> Void) -> Bool {
@@ -118,11 +130,16 @@ final class MarkifyAppDelegate: NSObject, NSApplicationDelegate {
             let startup = UserDefaults.standard.string(forKey: "startup") ?? "Reopen last documents"
             let urls = startup == "Reopen last documents" ? Self.lastOpenDocuments() : []
             guard !urls.isEmpty else { return Self.openInitialDocument(startup: startup) }
+            // A file the user launched Markify with opens on its own schedule, before or between the reopened ones;
+            // whichever finishes last must not leave it covered. Documents outside the reopened set are those.
+            let restored = Set(urls.map(\.standardizedFileURL))
             var remaining = urls.count
             for url in urls {
                 NSDocumentController.shared.openDocument(withContentsOf: url, display: true) { _, _, _ in
                     remaining -= 1
-                    if remaining == 0 { Self.openInitialDocument(startup: startup) }
+                    Self.front(documentsNotIn: restored)
+                    guard remaining == 0 else { return }
+                    Self.openInitialDocument(startup: startup)
                 }
             }
         }
@@ -268,6 +285,14 @@ final class MarkifyAppDelegate: NSObject, NSApplicationDelegate {
         "4c71c72b97d8f69142e6cfe64f0d865c93d27a2d836f69cbcca75a16807a83f3",
         "cef259e416db6f8237f20e12c46b8215f93912890e3a2b344471ecd697072c9e",
     ]
+
+    /// Brings forward the documents that are not among `restored`: files Markify was asked to open.
+    private static func front(documentsNotIn restored: Set<URL> = []) {
+        for document in NSDocumentController.shared.documents {
+            guard let file = document.fileURL?.standardizedFileURL, !restored.contains(file) || requested.contains(file) else { continue }
+            document.windowControllers.first?.window?.makeKeyAndOrderFront(nil)
+        }
+    }
 
     private static func lastOpenDocuments() -> [URL] {
         let bookmarks = UserDefaults.standard.array(forKey: openDocumentsKey) as? [Data] ?? []

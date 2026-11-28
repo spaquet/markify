@@ -37,7 +37,15 @@ import MarkifyMarkdown
     var eagerSpans: [MarkdownModel.Span]? { index?.eagerSpans }
 
     func attributedParagraph(_ range: NSRange) -> NSAttributedString? {
-        guard let editor, version == editor.textVersion, let model = index?.paragraph(range), var native else { return nil }
+        guard let editor, var native else { return nil }
+        // TextKit can ask for an edited paragraph before the edit reaches the model, and caches whatever it is
+        // given, so an answer built from an older text would stay on screen: index the current text instead.
+        if version != editor.textVersion || index == nil {
+            index = MarkdownModel.ParagraphStyles(editor.model)
+            version = editor.textVersion
+            mdx = editor.model.mdx
+        }
+        guard let model = index?.paragraph(range) else { return nil }
         return autoreleasepool {
             scratch.string = model.source
             native.currentMatch = native.currentMatch.flatMap { match in

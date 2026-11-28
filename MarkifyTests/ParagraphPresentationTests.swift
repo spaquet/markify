@@ -201,6 +201,34 @@ import Testing
         #expect(try presented(editor).string == editor.string)
     }
 
+    /// The format bar wraps a selection with one `insertText`; the rendered lens must show it styled at once.
+    @Test func wrappingSelectionStylesParagraphWithoutLensToggle() throws {
+        let source = "# Title\n\nAdding some text\n"
+        let (window, editor) = LayoutFragmentTests.makeEditor(source)
+        window.isReleasedWhenClosed = false
+        defer {
+            editor.stopObserving()
+            (window.contentView as? NSScrollView)?.documentView = nil
+            window.contentView = nil
+            window.close()
+        }
+        editor.installParagraphPresentation()
+        let style = native(source)
+        let coordinator = style.makeCoordinator()
+        coordinator.editor = editor
+        editor.delegate = coordinator
+        style.style(editor)
+        _ = try presented(editor)
+        let range = (source as NSString).range(of: "Adding")
+        editor.insertText("**Adding**", replacementRange: range)
+        let edited = editor.string
+        let eager = MarkdownTextView(usingTextLayoutManager: true)
+        eager.string = edited
+        native(edited).style(eager)
+        let expected = try #require(eager.textStorage)
+        #expect(try resolved(presented(editor)).isEqual(to: resolved(expected)))
+    }
+
     @Test(arguments: ["render-stress-test.md", "render-stress-test-2.md"])
     func stressDocumentParagraphsPreserveTheExistingAppearance(file: String) throws {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
