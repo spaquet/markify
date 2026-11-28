@@ -10,7 +10,7 @@ In an empty document, the caret matches the **Untitled** placeholder's title siz
 
 ## The format bar
 
-Select text and a glass **format bar** appears above it with Writing Tools, the block style menu, **bold**, *italic*, ~~strikethrough~~, `code` and link. It disappears on your next keystroke. In the Markdown lens, the same buttons wrap your selection in the right syntax.
+Select text and a glass **format bar** appears above it with Writing Tools, the block style menu, **bold**, *italic*, ~~strikethrough~~, `code` and link. It disappears on your next keystroke. In the Rendered lens, the link button (or ⌘K) opens a small popover where you type a web address, a file or a relative path, with no Markdown showing; on text that is already a link, the popover only lets you change the address or remove the link. In the Markdown lens, the same buttons wrap your selection in the right syntax.
 
 | Shortcut | Action |
 | --- | --- |

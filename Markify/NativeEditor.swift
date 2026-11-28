@@ -2494,7 +2494,7 @@ class MarkdownTextView: NSTextView {
     /// Changes a link's destination from `old` to `new` in every link range given (or in its reference definition),
     /// as one undo step. Returns how many places changed.
     @discardableResult
-    func replaceLinkDestination(_ old: String, with new: String, in links: [NSRange]) -> Int {
+    func replaceLinkDestination(_ old: String, with new: String, in links: [NSRange], actionName: String = "Fix Link") -> Int {
         let text = string as NSString
         var targets: [NSRange] = []
         for link in links where NSMaxRange(link) <= text.length {
@@ -2519,7 +2519,7 @@ class MarkdownTextView: NSTextView {
             didChangeText()
             changed += 1
         }
-        undoManager?.setActionName("Fix Link")
+        undoManager?.setActionName(actionName)
         undoManager?.endUndoGrouping()
         return changed
     }
@@ -3431,6 +3431,42 @@ class MarkdownTextView: NSTextView {
             return (target, (string as NSString).substring(with: span.content))
         }
         return nil
+    }
+
+    /// The link the selection starts in or touches, so the link popover can change or remove it.
+    func linkSpan(touching selection: NSRange) -> (range: NSRange, content: NSRange, destination: String)? {
+        for span in model.spans {
+            guard case .link(let destination) = span.kind else { continue }
+            let inside = selection.length == 0
+                ? NSLocationInRange(selection.location, span.range) || selection.location == NSMaxRange(span.range)
+                : NSIntersectionRange(selection, span.range).length > 0
+            if inside { return (span.range, span.content, destination) }
+        }
+        return nil
+    }
+
+    /// A destination as it is written inside `(...)`: spaces cannot appear there, so they are percent-encoded.
+    static func linkDestination(_ typed: String) -> String {
+        typed.trimmingCharacters(in: .whitespacesAndNewlines).components(separatedBy: .whitespacesAndNewlines).joined(separator: "%20")
+    }
+
+    /// Wraps the selection (or `text`, when nothing is selected) in a link, as one undoable edit.
+    func addLink(destination: String, text: String, selection: NSRange) {
+        let target = Self.linkDestination(destination)
+        let selected = (string as NSString).substring(with: selection)
+        // Selected text keeps whatever Markdown it holds; typed text is literal.
+        let label = selected.isEmpty
+            ? (text.isEmpty ? destination : text).replacingOccurrences(of: "[", with: "\\[").replacingOccurrences(of: "]", with: "\\]")
+            : selected
+        window?.makeFirstResponder(self)
+        insertText("[\(label)](\(target))", replacementRange: selection)
+    }
+
+    /// Replaces a whole link with its text, as one undoable edit.
+    func removeLink(range: NSRange, content: NSRange) {
+        let text = (string as NSString).substring(with: content)
+        window?.makeFirstResponder(self)
+        insertText(text, replacementRange: range)
     }
 
     /// Flips a task's `[ ]`/`[x]` as one undoable edit. The caret and the page stay put: `insertText` would move the

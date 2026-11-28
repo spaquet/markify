@@ -50,6 +50,7 @@ struct ContentView: View {
     @State private var formatBarVisible = false
     @State private var formatBarTask: Task<Void, Never>?
     @State private var textView: NSTextView?
+    @State private var linkSession: LinkSession?
     @State private var showFind = false
     private enum FindField { case find, replace }
     @FocusState private var findFocus: FindField?
@@ -415,6 +416,13 @@ struct ContentView: View {
                         .zIndex(6)
                 }
                 if showAI { aiPanel.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing).padding(.top, 56 + tabBarInset).padding(.trailing, 12).zIndex(4) }
+                // The link popover hangs from the selection, so it also opens from ⌘K with no format bar showing.
+                Color.clear.frame(width: 1, height: 1)
+                    .position(x: selectionRect.midX, y: selectionRect.maxY)
+                    .popover(isPresented: Binding(get: { linkSession != nil }, set: { if !$0 { linkSession = nil } }), arrowEdge: .top) {
+                        if let session = linkSession { linkPopover(session) }
+                    }
+                    .allowsHitTesting(false)
                 if formatBarVisible && slashQuery == nil {
                     let barX = min(max(selectionRect.midX, 210), geometry.size.width - 210)
                     let barY = max(62, selectionRect.minY - 26)
@@ -562,7 +570,7 @@ struct ContentView: View {
             Button("Italic") { wrap("*") }.keyboardShortcut(shortcut("italic")).hidden()
             Button("Strikethrough") { wrap("~~") }.keyboardShortcut(shortcut("strikethrough")).hidden()
             Button("Inline Code") { wrap("`") }.keyboardShortcut(shortcut("code")).hidden()
-            Button("Link") { wrap("[", suffix: "](url)") }.keyboardShortcut(shortcut("link")).hidden()
+            Button("Link") { openLinkEditor() }.keyboardShortcut(shortcut("link")).hidden()
             ForEach(["Body", "Title", "Heading", "Subheading"], id: \.self) { style in
                 Button(style.localizedLabel) { applyBlockStyle(style) }.keyboardShortcut(shortcut(style.lowercased())).hidden()
             }
@@ -799,7 +807,7 @@ struct ContentView: View {
             tool("strikethrough", help: "Strikethrough", marker: "~~")
             tool("chevron.left.forwardslash.chevron.right", help: "Inline Code", marker: "`")
             formatDivider
-            Button { wrap("[", suffix: "](url)") } label: { Image(systemName: "link").frame(width: 32, height: 32).contentShape(.circle) }
+            Button { openLinkEditor() } label: { Image(systemName: "link").frame(width: 32, height: 32).contentShape(.circle) }
                 .help("Link \(shortcutLabel("link"))").accessibilityLabel("Link")
         }
         .font(.system(size: 13))
@@ -1608,6 +1616,39 @@ struct ContentView: View {
         }
         textView.insertText(prefix + selected + closing, replacementRange: range)
         textView.setSelectedRange(NSRange(location: range.location + (prefix as NSString).length, length: (selected as NSString).length))
+    }
+
+    /// What the link popover edits: the selection when it opened, and the link it sits in, if any.
+    private struct LinkSession {
+        let selection: NSRange
+        let link: (range: NSRange, content: NSRange, destination: String)?
+    }
+
+    /// In the Rendered lens the link button opens a popover, so no Markdown shows; the Markdown lens still wraps.
+    private func openLinkEditor() {
+        guard let editor = textView as? MarkdownTextView else { return }
+        guard !markdownLens else { wrap("[", suffix: "](url)"); return }
+        chromeVisible = true
+        let selection = editor.selectedRange()
+        linkSession = LinkSession(selection: selection, link: editor.linkSpan(touching: selection))
+    }
+
+    @ViewBuilder private func linkPopover(_ session: LinkSession) -> some View {
+        let editor = textView as? MarkdownTextView
+        LinkPopover(mode: session.link.map { .edit(destination: $0.destination) } ?? .add(hasSelection: session.selection.length > 0)) { destination, text in
+            linkSession = nil
+            if let link = session.link {
+                _ = editor?.replaceLinkDestination(link.destination, with: MarkdownTextView.linkDestination(destination), in: [link.range], actionName: "Edit Link")
+            } else {
+                editor?.addLink(destination: destination, text: text, selection: session.selection)
+            }
+        } remove: {
+            linkSession = nil
+            if let link = session.link { editor?.removeLink(range: link.range, content: link.content) }
+        } cancel: {
+            linkSession = nil
+            editor?.window?.makeFirstResponder(editor)
+        }
     }
 
     /// Restyles every block the selection touches as one undoable edit.
