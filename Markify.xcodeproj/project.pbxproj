@@ -766,7 +766,7 @@
 				);
 				LIBRARY_SEARCH_PATHS = "$(PROJECT_TEMP_DIR)/ondine-ffi/release";
 				MACOSX_DEPLOYMENT_TARGET = 15.6;
-				MARKETING_VERSION = 2.5.10;
+				MARKETING_VERSION = 2.5.11;
 				OTHER_LDFLAGS = "-londine_ffi";
 				PRODUCT_BUNDLE_IDENTIFIER = com.stephanepaquet.Markify;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -807,7 +807,7 @@
 				);
 				LIBRARY_SEARCH_PATHS = "$(PROJECT_TEMP_DIR)/ondine-ffi/release";
 				MACOSX_DEPLOYMENT_TARGET = 15.6;
-				MARKETING_VERSION = 2.5.10;
+				MARKETING_VERSION = 2.5.11;
 				OTHER_LDFLAGS = "-londine_ffi";
 				PRODUCT_BUNDLE_IDENTIFIER = com.stephanepaquet.Markify;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -906,7 +906,7 @@
 				INFOPLIST_FILE = QuickLook/Info.plist;
 				LIBRARY_SEARCH_PATHS = "$(PROJECT_TEMP_DIR)/ondine-ffi/release";
 				MACOSX_DEPLOYMENT_TARGET = 15.6;
-				MARKETING_VERSION = 2.5.10;
+				MARKETING_VERSION = 2.5.11;
 				OTHER_LDFLAGS = "-londine_ffi";
 				PRODUCT_BUNDLE_IDENTIFIER = com.stephanepaquet.Markify.QuickLook;
 				PRODUCT_MODULE_NAME = MarkifyQuickLook;
@@ -933,7 +933,7 @@
 				INFOPLIST_FILE = QuickLook/Info.plist;
 				LIBRARY_SEARCH_PATHS = "$(PROJECT_TEMP_DIR)/ondine-ffi/release";
 				MACOSX_DEPLOYMENT_TARGET = 15.6;
-				MARKETING_VERSION = 2.5.10;
+				MARKETING_VERSION = 2.5.11;
 				OTHER_LDFLAGS = "-londine_ffi";
 				PRODUCT_BUNDLE_IDENTIFIER = com.stephanepaquet.Markify.QuickLook;
 				PRODUCT_MODULE_NAME = MarkifyQuickLook;
@@ -959,7 +959,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 15.6;
-				MARKETING_VERSION = 2.5.10;
+				MARKETING_VERSION = 2.5.11;
 				PRODUCT_BUNDLE_IDENTIFIER = com.stephanepaquet.Markify.PreviewImages;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -982,7 +982,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 15.6;
-				MARKETING_VERSION = 2.5.10;
+				MARKETING_VERSION = 2.5.11;
 				PRODUCT_BUNDLE_IDENTIFIER = com.stephanepaquet.Markify.PreviewImages;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
