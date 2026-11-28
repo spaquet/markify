@@ -2302,7 +2302,7 @@ final class DocumentWindowView: NSView {
 
 private struct WindowConfiguration: NSViewRepresentable {
     @Binding var text: String
-    /// The window title stays empty so the titlebar shows nothing; tabs still need a name (#82).
+    /// The titlebar hides the window title (the document keeps it, so the Window menu lists the window); tabs still need a name (#82).
     let tabTitle: String
     @Binding var tabBarInset: CGFloat
     let onSave: (DocumentSaveObserver.Kind) -> Void
@@ -2315,6 +2315,7 @@ private struct WindowConfiguration: NSViewRepresentable {
             view.watchDocument()
             guard let window = view.window else { return }
             Self.configureChrome(window)
+            if window.tab.title != tabTitle { window.tab.title = tabTitle }
             // Settings › On launch decides which documents reopen, not system window restoration.
             window.isRestorable = false
         }
@@ -2341,7 +2342,6 @@ private struct WindowConfiguration: NSViewRepresentable {
     private static func configureChrome(_ window: NSWindow) {
         if window.titlebarAppearsTransparent != true { window.titlebarAppearsTransparent = true }
         if window.titleVisibility != .hidden { window.titleVisibility = .hidden }
-        if !window.title.isEmpty { window.title = "" }
         if !window.styleMask.contains(.fullSizeContentView) { window.styleMask.insert(.fullSizeContentView) }
     }
 }
