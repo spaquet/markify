@@ -46,6 +46,12 @@
             "state" : "translated",
             "value" : "Markify"
           }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markify"
+          }
         }
       }
     },
@@ -90,6 +96,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markify"
+          }
+        },
+        "uk" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Markify"
@@ -152,6 +164,12 @@
             "state" : "translated",
             "value" : "Документ Markdown"
           }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Документ Markdown"
+          }
         }
       }
     },
@@ -210,6 +228,12 @@
             "state" : "translated",
             "value" : "Документ MDX"
           }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Документ MDX"
+          }
         }
       }
     },
@@ -254,6 +278,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stephane Paquet"
+          }
+        },
+        "uk" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stephane Paquet"
