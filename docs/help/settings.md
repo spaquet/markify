@@ -18,7 +18,7 @@ Choose **Markify › Settings…** (⌘,).
 ## Editor
 
 - **Open documents in** the Rendered lens, the Markdown lens or the last one used, and optionally remember the lens per document.
-- **Prose font** (New York or SF Pro) and **Markdown font** (SF Mono or Menlo).
+- **Prose font**: New York, SF Pro, or any font family installed on your Mac (for example one you added in Font Book), and **Markdown font** (SF Mono or Menlo). Quick Look previews of Markdown files use the same prose font. If a font you chose is removed, Markify goes back to New York.
 - **Limit line width**: text normally fills the window, with margins that grow as the window widens. Turn this on to keep lines no wider than **Line width** (560–1200 pt) however wide the window is.
 - **Fade toolbar while typing** and **Show word count**.
 
