@@ -10,10 +10,6 @@
 | 08-html-security.md     | Separately labeled HTML sanitization cases                              | Security policy rather than formatting correctness |
 
 
-Let's **get** *some* **test** to ~~test~~ that we [have](https://dd.com) proper styling [being](https://example.com) applied
-
-# Let's make this one  title
-
 https://github.com/microsoft/vscode-markdown-tm-grammar/tree/main/test/colorize-fixtures
 
 https://github.com/mermaid-js/mermaid/blob/develop/README.md

@@ -452,9 +452,11 @@ func webPage(_ page: Page, index: Int) -> String {
           <button type="button" data-consent-open>Cookie settings</button>
         </nav>
       </div>
+      <div class="wrap" style="display:block;margin-top:32px"><a href="https://proofoftraction.com/p/markify" data-pot-badge data-pot-size="m" data-pot-theme="dark">Launched on Proof of Traction</a></div>
     </footer>
     <script src="\(relative("assets/site.js", from: page.web))?v=4" defer></script>
-    \(scripts)</body>
+    \(scripts)<script async src="https://proofoftraction.com/b.js" data-pot="iRXmTzGjlSbO"></script>
+    </body>
     </html>
 
     """
