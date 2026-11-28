@@ -8,11 +8,11 @@ app: false
 ---
 # Website privacy policy
 
-*Effective October 5, 2026*
+*Effective November 28, 2026*
 
 This policy covers the Markify website, `spaquet.github.io/markify` ("the website"). The Markify app is covered by the privacy section of the [Legal](legal.md) page: the app has no accounts, no usage analytics and no advertising.
 
-**In short:** the website has no accounts, no forms, no advertising and sells nothing about you. It uses Google Analytics, with cookies, only if you click **Accept** in the cookie banner. You can change your mind at any time with **Cookie settings** at the bottom of every page.
+**In short:** the website has no accounts, no forms, no advertising and sells nothing about you. Its typefaces and a launch badge load from Google Fonts and Proof of Traction. It uses Google Analytics, with cookies, only if you click **Accept** in the cookie banner. You can change your mind at any time with **Cookie settings** at the bottom of every page.
 
 ## Who is responsible
 
@@ -23,6 +23,8 @@ The website is run by Stéphane Paquet, the developer of Markify, who decides ho
 **Visits, by the host.** The website is hosted on GitHub Pages. GitHub receives each request, including your IP address, browser and the page you asked for, and may log it for security and to run its service, as described in [GitHub's privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement). The website's owner doesn't receive these logs.
 
 **Typefaces, from Google Fonts.** Pages load their typefaces from Google Fonts, so your browser sends Google its IP address and browser details. Google states that it doesn't use this to profile you; see the [Google Fonts privacy FAQ](https://developers.google.com/fonts/faq/privacy) and [Google's privacy policy](https://policies.google.com/privacy).
+
+**Launch badge, from Proof of Traction.** The footer of every page shows a badge loaded by a script from proofoftraction.com, so your browser sends that service its IP address and browser details when a page loads, whether or not you accept cookies. Markify doesn't control what that service does with them; see [proofoftraction.com](https://proofoftraction.com) for its own policy.
 
 **Analytics, only with your consent.** If you accept cookies, the website loads Google Analytics 4. It records the pages you view, the page that sent you, the time and length of your visit, your browser, device type and screen size, your language, and an approximate location (country and city) that Google derives from your IP address. Google Analytics 4 doesn't log or store IP addresses. A random identifier in a cookie lets visits from the same browser be counted once. Advertising features, Google signals and data sharing for advertising are off. Until you accept, Google Analytics isn't loaded at all and no request is sent to it.
 

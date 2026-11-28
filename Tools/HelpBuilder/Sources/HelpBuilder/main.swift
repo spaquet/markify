@@ -435,7 +435,10 @@ func webPage(_ page: Page, index: Int) -> String {
     </div>
     <footer>
       <div class="wrap">
-        <span>© 2026 Markify · by <a href="https://github.com/spaquet">Stéphane Paquet</a></span>
+        <div class="who">
+          <span>© 2026 Markify · by <a href="https://github.com/spaquet">Stéphane Paquet</a></span>
+          <a href="https://proofoftraction.com/p/markify" data-pot-badge data-pot-size="m" data-pot-theme="dark">Launched on Proof of Traction</a>
+        </div>
         <nav aria-label="Footer">
           <a href="\(helpHome)">Help</a>
           <a href="\(relative("faq.html", from: page.web))">FAQ</a>
@@ -452,7 +455,6 @@ func webPage(_ page: Page, index: Int) -> String {
           <button type="button" data-consent-open>Cookie settings</button>
         </nav>
       </div>
-      <div class="wrap" style="display:block;margin-top:32px"><a href="https://proofoftraction.com/p/markify" data-pot-badge data-pot-size="m" data-pot-theme="dark">Launched on Proof of Traction</a></div>
     </footer>
     <script src="\(relative("assets/site.js", from: page.web))?v=4" defer></script>
     \(scripts)<script async src="https://proofoftraction.com/b.js" data-pot="iRXmTzGjlSbO"></script>
