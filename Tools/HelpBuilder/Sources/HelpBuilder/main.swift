@@ -456,7 +456,7 @@ func webPage(_ page: Page, index: Int) -> String {
         </nav>
       </div>
     </footer>
-    <script src="\(relative("assets/site.js", from: page.web))?v=5" defer></script>
+    <script src="\(relative("assets/site.js", from: page.web))?v=6" defer></script>
     \(scripts)<script async src="https://proofoftraction.com/b.js" data-pot="iRXmTzGjlSbO"></script>
     </body>
     </html>

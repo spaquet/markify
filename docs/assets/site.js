@@ -6,6 +6,24 @@
   const dark = matchMedia('(prefers-color-scheme: dark)');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  const danielBadges = [...document.querySelectorAll('footer [data-pot-badge]')].map(traction => {
+    const link = document.createElement('a');
+    link.href = 'https://daniellaunches.com';
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.style.display = 'inline-block';
+    link.style.justifySelf = 'start';
+    const image = document.createElement('img');
+    image.alt = 'Featured on DanielLaunches';
+    image.width = 180;
+    image.height = 40;
+    image.style.display = 'block';
+    image.referrerPolicy = 'no-referrer';
+    link.append(image);
+    traction.after(link);
+    return image;
+  });
+
   // Theme: "system" follows macOS; "light" and "dark" are kept for the next visit.
   const stored = () => { try { const t = localStorage.getItem(KEY); return t === 'light' || t === 'dark' ? t : 'system'; } catch { return 'system'; } };
   const resolved = (t) => t === 'system' ? (dark.matches ? 'dark' : 'light') : t;
@@ -13,6 +31,7 @@
     if (t === 'system') delete root.dataset.theme; else root.dataset.theme = t;
     const r = resolved(t);
     root.dataset.resolved = r;
+    danielBadges.forEach(image => { image.src = `https://daniellaunches.com/badge-${r}.svg`; });
     const bg = getComputedStyle(document.body).backgroundColor;
     document.querySelectorAll('meta[name="theme-color"]').forEach(m => { m.content = bg; m.removeAttribute('media'); });
     document.querySelectorAll('[data-theme-set]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeSet === t)));
