@@ -6,22 +6,42 @@
   const dark = matchMedia('(prefers-color-scheme: dark)');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const danielBadges = [...document.querySelectorAll('footer [data-pot-badge]')].map(traction => {
-    const link = document.createElement('a');
-    link.href = 'https://daniellaunches.com';
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    link.style.display = 'inline-block';
-    link.style.justifySelf = 'start';
-    const image = document.createElement('img');
-    image.alt = 'Featured on DanielLaunches';
-    image.width = 180;
-    image.height = 40;
-    image.style.display = 'block';
-    image.referrerPolicy = 'no-referrer';
-    link.append(image);
-    traction.after(link);
-    return image;
+  const badgeDetails = [
+    {
+      href: 'https://daniellaunches.com',
+      imagePrefix: 'https://daniellaunches.com/badge-',
+      alt: 'Featured on DanielLaunches',
+      width: 180,
+      height: 40,
+    },
+    {
+      href: 'https://neeed.directory/products/markify?utm_source=markify',
+      imagePrefix: 'https://neeed.directory/badges/neeed-badge-',
+      alt: 'Featured on neeed.directory',
+      width: 139,
+      height: 44,
+    },
+  ];
+  const footerBadges = [...document.querySelectorAll('footer [data-pot-badge]')].flatMap(traction => {
+    let previous = traction;
+    return badgeDetails.map(({ href, imagePrefix, alt, width, height }) => {
+      const link = document.createElement('a');
+      link.href = href;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.style.display = 'inline-block';
+      link.style.justifySelf = 'start';
+      const image = document.createElement('img');
+      image.alt = alt;
+      image.width = width;
+      image.height = height;
+      image.style.display = 'block';
+      image.referrerPolicy = 'no-referrer';
+      link.append(image);
+      previous.after(link);
+      previous = link;
+      return { image, imagePrefix };
+    });
   });
 
   // Theme: "system" follows macOS; "light" and "dark" are kept for the next visit.
@@ -31,7 +51,7 @@
     if (t === 'system') delete root.dataset.theme; else root.dataset.theme = t;
     const r = resolved(t);
     root.dataset.resolved = r;
-    danielBadges.forEach(image => { image.src = `https://daniellaunches.com/badge-${r}.svg`; });
+    footerBadges.forEach(({ image, imagePrefix }) => { image.src = `${imagePrefix}${r}.svg`; });
     const bg = getComputedStyle(document.body).backgroundColor;
     document.querySelectorAll('meta[name="theme-color"]').forEach(m => { m.content = bg; m.removeAttribute('media'); });
     document.querySelectorAll('[data-theme-set]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeSet === t)));
