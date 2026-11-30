@@ -520,27 +520,41 @@ Sitemap: \(site)sitemap.xml
 
 func webURL(_ page: Page) -> String { page.web == "help/index.html" ? site + "help/" : site + page.web }
 
+let agentSlugs: Set = ["command-line", "coding-agents"]
+func llmsLink(_ page: Page) -> String {
+    "- [\(page.title)](\(site)\(page.markdown)): \(page.description)\n"
+}
+
 var llms = """
 # Markify
 
-> Markify is a free, source-available Markdown editor for macOS 15.6 (Apple silicon and Intel). It shows a document on one page with two lenses over the same text — a rendered lens and a Markdown lens, switched with ⌘/ — instead of a split preview. It follows CommonMark and GitHub Flavored Markdown and adds callouts, LaTeX math, footnotes, Mermaid diagrams, YAML frontmatter and MDX files; exports self-contained HTML and paginated PDF; uses on-device Apple Intelligence for proofreading, rewriting and generation; and reads and edits Open Knowledge Format (OKF) bundles. Documents are plain .md files saved exactly as written.
+> Markify is a free, source-available Markdown editor for macOS 15.6 and later. Switch between rendered and Markdown views of the same document with ⌘/ and keep your work in plain Markdown files.
 
-- Website: \(site)
-- Download: \(repository)/releases/latest (markify-as.dmg for Apple silicon, markify-intel.dmg for Intel)
-- Source code: \(repository)
-- License: MIT with the Commons Clause (free to use, including at work; resale restricted): \(site)legal.html
+## Project
 
-## Help
+- [Website](\(site)): Product overview and downloads.
+- [Latest release](\(repository)/releases/latest): Disk images for Apple silicon and Intel Macs.
+- [Source code](\(repository)): Markify's GitHub repository.
+
+## Agents
+
+- [llms.txt](\(site)llms.txt): This index. Follow the links below for individual documents.
+- [llms-full.txt](\(site)llms-full.txt): The complete help text in a single Markdown file.
+- [Sitemap](\(site)sitemap.xml): Public website pages.
 
 """
-for page in pages where page.schema != "faq" && !page.license {
-    llms += "- [\(page.title)](\(webURL(page))): \(page.description)\n"
+for page in pages where agentSlugs.contains(page.slug) {
+    llms += llmsLink(page)
+}
+llms += "\n## Help\n\n"
+for page in pages where page.inApp && !agentSlugs.contains(page.slug) && !page.license {
+    llms += llmsLink(page)
 }
 llms += "\n## FAQ and legal\n\n"
-for page in pages where page.schema == "faq" || page.license {
-    llms += "- [\(page.title)](\(webURL(page))): \(page.description)\n"
+for page in pages where !page.inApp || page.license {
+    llms += llmsLink(page)
 }
-llms += "\n## Optional\n\n- [Media kit](\(site)media-kit.html): Ready-to-use descriptions, logos and product screenshots.\n- [Markify compared with other Markdown editors](\(site)compare.html): Features side by side with Typora, Obsidian, iA Writer and Bear.\n- [Open Knowledge Format in Markify](\(site)okf.html): How Markify reads, browses and maintains OKF knowledge bundles.\n- [Full help as one Markdown file](\(site)llms-full.txt)\n"
+llms += "\n## Optional\n\n- [Media kit](\(site)media-kit.html): Ready-to-use descriptions, logos and product screenshots.\n- [Markify compared with other Markdown editors](\(site)compare.html): Features side by side with Typora, Obsidian, iA Writer and Bear.\n- [Open Knowledge Format in Markify](\(site)okf.html): How Markify reads, browses and maintains OKF knowledge bundles.\n"
 try llms.write(to: docs.appendingPathComponent("llms.txt"), atomically: true, encoding: .utf8)
 
 var full = "# Markify Help\n\nThe complete Markify user guide as Markdown. Source: \(repository)/tree/main/help\n"
